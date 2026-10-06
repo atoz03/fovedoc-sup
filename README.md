@@ -1,10 +1,10 @@
 # Found but Not Read — Supporting Materials
 
-Supporting materials for the ICASSP 2027 submission
+Supporting materials for
 **"Found but Not Read: When Extracted Text Closes the Retrieval–Reading Gap in Document
-Vision–Language Models"**.
+Vision–Language Models"**, submitted to ICASSP 2027.
 
-Project page: https://atoz03.github.io/fovedoc-sup/
+Paper: [arXiv:2610.02880](https://arxiv.org/abs/2610.02880) · Project page: https://atoz03.github.io/fovedoc-sup/
 
 This repository contains:
 
@@ -189,3 +189,18 @@ The judge prompt is in `scripts/judge_dmr_derisk_correctness.py`. The reader's s
 `scripts/run_dmr_oracle_scratchpad_derisk.py` and `src/eccv26/utils/memory_controls.py`.
 
 Run the unit tests with `PYTHONPATH=src python -m pytest tests`.
+
+## Citation
+
+```bibtex
+@misc{xia2026foundbutnotread,
+  title         = {Found but Not Read: When Extracted Text Closes the Retrieval--Reading Gap
+                   in Document Vision--Language Models},
+  author        = {Xia, Qingtao and Cheng, Siyao and Bao, Jiahua and Du, Jiaxing and Liu, Jie},
+  year          = {2026},
+  eprint        = {2610.02880},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV},
+  url           = {https://arxiv.org/abs/2610.02880}
+}
+```
