@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Extended Analyses &amp; Protocol Details — Found but Not Read</title>
+<meta name="description" content="Input overhead, crop geometry, OCR-versus-PDF coverage decomposition, bootstrap confidence intervals, and reproducibility specifications for Found but Not Read.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #fbfbf9;
+    --surface: #ffffff;
+    --surface-2: #f3f3ef;
+    --ink: #1b1d21;
+    --ink-2: #474b53;
+    --ink-3: #6e737c;
+    --line: #e2e2dc;
+    --accent: #2563c9;
+    --accent-soft: #e8effb;
+    --neg: #b3402f;
+    --code-bg: #f3f3ef;
+    --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --serif: "Source Serif 4", "Source Serif Pro", Georgia, "Times New Roman", serif;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --bg: #15171a;
+      --surface: #1c1f23;
+      --surface-2: #23262b;
+      --ink: #eceae4;
+      --ink-2: #c3c1bb;
+      --ink-3: #9a9892;
+      --line: #32353b;
+      --accent: #7ea9f0;
+      --accent-soft: #1f2a3d;
+      --neg: #e58a78;
+      --code-bg: #1f2226;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.65 var(--sans);
+    -webkit-font-smoothing: antialiased;
+    padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px);
+  }
+  a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  .wrap { max-width: 980px; margin: 0 auto; padding-inline: max(20px, env(safe-area-inset-left, 0px)); }
+
+  header.hero { padding-block: 48px 24px; }
+  .kicker { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); font-weight: 600; margin: 0 0 12px; }
+  h1 { font-family: var(--serif); font-weight: 700; font-size: clamp(28px, 4.5vw, 42px); line-height: 1.12; margin: 0; letter-spacing: -.01em; }
+  .subtitle { color: var(--ink-2); font-size: 16px; margin: 10px 0 0; max-width: 760px; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 15px; border-radius: 999px;
+    background: var(--ink); color: var(--bg);
+    font-weight: 600; font-size: 14px; text-decoration: none;
+  }
+  .btn.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); }
+
+  nav.toc {
+    position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: saturate(1.4) blur(8px); -webkit-backdrop-filter: saturate(1.4) blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  nav.toc .wrap { display: flex; gap: 22px; overflow-x: auto; scrollbar-width: none; padding-block: 10px; }
+  nav.toc .wrap::-webkit-scrollbar { display: none; }
+  nav.toc a { color: var(--ink-2); text-decoration: none; font-size: 14px; font-weight: 500; white-space: nowrap; }
+  nav.toc a:hover { color: var(--ink); }
+
+  section { padding-block: 38px; }
+  section + section { border-top: 1px solid var(--line); }
+  .eyebrow { font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin: 0 0 6px; }
+  h2 { font-family: var(--serif); font-size: clamp(23px, 3vw, 29px); line-height: 1.22; margin: 0 0 10px; }
+  p { margin: 12px 0; color: var(--ink-2); }
+  p strong, li strong { color: var(--ink); }
+  ul { padding-left: 1.25em; margin: 12px 0; color: var(--ink-2); }
+  li { margin: 8px 0; }
+  code { font: 13.5px/1.5 var(--mono); background: var(--code-bg); padding: 1px 5px; border-radius: 5px; color: var(--ink); }
+  pre {
+    background: var(--code-bg); border: 1px solid var(--line); border-radius: 12px;
+    padding: 14px 16px; overflow-x: auto; font: 13.5px/1.6 var(--mono); color: var(--ink); margin: 14px 0;
+  }
+  .takeaway {
+    margin: 20px 0 0; padding: 14px 18px; border-left: 3px solid var(--accent);
+    background: var(--accent-soft); border-radius: 0 10px 10px 0; color: var(--ink);
+  }
+
+  .table-scroll { overflow-x: auto; margin-top: 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  .tnote { font-size: 13.5px; color: var(--ink-3); margin: 8px 2px 0; line-height: 1.5; }
+  th, td { padding: 9px 12px; text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; white-space: normal; min-width: 11em; }
+  thead th { font-size: 12px; font-weight: 600; letter-spacing: .03em; text-transform: uppercase; color: var(--ink-3); border-bottom: 1px solid var(--line); background: var(--surface-2); }
+  tbody tr + tr td { border-top: 1px solid var(--line); }
+  td { font-variant-numeric: tabular-nums; color: var(--ink); }
+  td.em { font-weight: 700; }
+  td.neg { color: var(--neg); }
+
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 18px; }
+  @media (max-width: 760px) { .cols { grid-template-columns: 1fr; } }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+  .card h3 { margin: 0 0 6px; font-size: 16px; }
+  .card p { margin: 6px 0 0; font-size: 14.5px; }
+
+  footer { padding-block: 32px 44px; color: var(--ink-3); font-size: 13.5px; border-top: 1px solid var(--line); text-align: center; }
+</style>
+</head>
+<body>
+
+<header class="hero wrap">
+  <p class="kicker">Found but Not Read · Supporting Documentation</p>
+  <h1>Extended Analyses &amp; Protocol Details</h1>
+  <p class="subtitle">
+    Quantitative breakdowns and reproducibility specifications computed directly from the released runs and harness code (CPU-only, no new model inference).
+  </p>
+  <div class="buttons">
+    <a class="btn ghost" href="index.html">← Project page</a>
+    <a class="btn" href="https://arxiv.org/abs/2610.02880">arXiv:2610.02880</a>
+    <a class="btn ghost" href="https://github.com/atoz03/fovedoc-sup">Code &amp; data</a>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <div class="wrap">
+    <a href="#overhead">Compute &amp; latency</a>
+    <a href="#crops">Crop geometry</a>
+    <a href="#coverage">OCR vs. PDF coverage</a>
+    <a href="#protocol">Protocol specifications</a>
+  </div>
+</nav>
+
+<main>
+
+<section id="overhead">
+  <div class="wrap">
+    <p class="eyebrow">Input size &amp; latency</p>
+    <h2>Compute overhead and length-matched controls</h2>
+    <p>
+      All arms below run stock <code>Qwen3-VL-2B-Instruct</code> on the same 16 ColQwen2-retrieved pages
+      (<code>n = 1,173</code> per task, <code>image_max_pixels = 262,144</code>, mean <code>3,972</code> visual tokens
+      across 16 pages). Text token counts are measured with the <code>Qwen3-VL-2B-Instruct</code> tokenizer by replaying
+      the exact harness packer (<code>_build_memory_scratchpad</code>).
+    </p>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Arm</th>
+            <th>Judge session</th>
+            <th>Visual tokens</th>
+            <th>Packed chars (MQAR / NIAH)</th>
+            <th>Packed tokens (MQAR / NIAH)</th>
+            <th>V-MQAR lat. (s)</th>
+            <th>V-NIAH lat. (s)</th>
+            <th>Strict Δ (MQAR / NIAH)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>images</code> (pages)</td><td>Luna (controls)</td><td>3,972</td><td>0 / 0</td><td>0 / 0</td><td>1.538 (+0.000)</td><td>1.251 (+0.000)</td><td>—</td></tr>
+          <tr><td><code>+PDF</code> (top-16)</td><td>GPT-5.4 (Table 2)</td><td>3,972</td><td>3,013 / 2,855</td><td>771 / 738</td><td>—</td><td>—</td><td>+0.279 / +0.342</td></tr>
+          <tr><td><code>+OCR</code> (top-16)</td><td>GPT-5.4 (Table 2)</td><td>3,972</td><td>3,966 / 3,687</td><td>1,063 / 1,010<sup>*</sup></td><td>—</td><td>—</td><td class="em">+0.134 / +0.157</td></tr>
+          <tr><td><code>+OCR</code> (top-16)</td><td>Luna (controls)</td><td>3,972</td><td>3,966 / 3,687</td><td>1,063 / 1,010<sup>*</sup></td><td>1.459 (−0.079)</td><td>1.242 (−0.009)</td><td>+0.139 / +0.155</td></tr>
+          <tr><td><code>+lexical-16</code> (neutral)</td><td>Luna (controls)</td><td>3,972</td><td>3,966 / 3,687</td><td>1,063 / 1,010</td><td>1.400 (−0.138)</td><td>1.156 (−0.095)</td><td>+0.141 / +0.165</td></tr>
+          <tr><td><code>+random-16</code></td><td>Luna (controls)</td><td>3,972</td><td>1,682 / 1,698</td><td>—</td><td>1.403 (−0.135)</td><td>1.224 (−0.027)</td><td>+0.049 / +0.020</td></tr>
+          <tr><td><code>+random char-matched</code></td><td>Luna (controls)</td><td>3,972</td><td>4,312 / 4,004</td><td>—</td><td>1.501 (−0.037)</td><td>1.305 (+0.054)</td><td>+0.067 / +0.054</td></tr>
+          <tr><td><code>+all OCR blocks</code></td><td>Luna (controls)</td><td>3,972</td><td>36,732 / 36,698</td><td>—</td><td>2.359 (+0.821)</td><td>2.184 (+0.933)</td><td>+0.179 / +0.221</td></tr>
+          <tr><td><code>red boxes</code> (no text)</td><td>Luna (controls)</td><td>3,972</td><td>0 / 0</td><td>0 / 0</td><td>1.378 (−0.160)</td><td>1.214 (−0.037)</td><td>+0.005 / <span class="neg">−0.030</span></td></tr>
+          <tr><td><code>crops</code> (reader density)</td><td>Luna (controls)</td><td>5,245 / 5,235</td><td>0 / 0</td><td>0 / 0</td><td>1.545 (+0.007)</td><td>1.348 (+0.097)</td><td class="em">+0.123 / +0.152</td></tr>
+          <tr><td><code>foreign</code> (zero recall, leak-free)</td><td>Luna (sweep)</td><td>3,974</td><td>3,238</td><td>—</td><td>1.364</td><td>—</td><td>+0.000 / −0.009</td></tr>
+          <tr><td><code>foreign</code> (full recall)</td><td>Luna (sweep)</td><td>3,974</td><td>3,238</td><td>—</td><td>1.364</td><td>—</td><td>+0.019 / −0.017</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="tnote">
+      <sup>*</sup>Including the ~49-token instruction wrapper, the 16-block OCR memory adds ~1,112 / 1,059 text tokens (+28% / +27% over 3,972 visual tokens).
+      Offline CPU RapidOCR across all 1,173 documents (26,517 pages) ran at 4.6 pages/s wall-clock across 96 CPU workers (5,820 s total; amortized once per document).
+      Foreign-memory subsets: leak-free zero recall <code>n = 893 / 898</code> (<code>p = 0.87 / 0.40</code>); full recall <code>n = 938 / 1,025</code> (<code>p &gt; 0.08</code>).
+    </p>
+    <p class="takeaway">
+      <strong>Content, not extra tokens or compute.</strong> Adding 16 OCR blocks slightly lowers mean VLM latency
+      (−0.079 s / −0.009 s) because grounded answers are shorter. Longer, slower same-page random blocks
+      (<code>randcn</code>, 4.0–4.3k chars) trail <code>lex16n</code> by +0.073 / +0.112 (<code>p &lt; 10⁻⁸</code>),
+      and identically packed foreign-document text adds nothing detectable at either recall endpoint.
+    </p>
+  </div>
+</section>
+
+<section id="crops">
+  <div class="wrap">
+    <p class="eyebrow">Localization control</p>
+    <h2>Appended crops: effective resolution and visual-token allocation</h2>
+    <p>
+      In the <code>crops</code> arm (<code>crop_scale="reader"</code>, implemented in
+      <code>src/eccv26/utils/memory_controls.py:crop_blocks</code>), each of the top-16 lexically selected OCR blocks is
+      cropped from the rendered page with a 2% margin (<code>expand_ratio = 0.02</code>) and
+      <strong>downscaled by the exact same factor <code>reader_scale_for_page</code> applied to its host page</strong>
+      under <code>image_max_pixels = 262,144</code> (median scale <code>0.347</code>).
+    </p>
+    <div class="cols">
+      <div class="card">
+        <h3>No resolution bonus</h3>
+        <p>
+          Across <code>18,736</code> crops on V-MQAR, median crop dimensions after scaling are
+          <strong>298 × 92 px</strong> (mean 273 × 140 px; median area 25,920 px², ~10% of the 262,144 px² page cap),
+          matching the host page's pixel density.
+        </p>
+      </div>
+      <div class="card">
+        <h3>Visual-token and latency allocation</h3>
+        <p>
+          Appending ~16 crops adds <strong>+1,273</strong> visual tokens on V-MQAR (3,972 → 5,245, +32.0%) and
+          <strong>+1,263</strong> on V-NIAH (3,972 → 5,235, +31.8%), or ~79 tokens per crop after Qwen3-VL ViT patch
+          alignment, with +0.007 s / +0.097 s mean latency overhead.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="coverage">
+  <div class="wrap">
+    <p class="eyebrow">OCR vs. PDF gap</p>
+    <h2>Recognition fidelity versus segmentation and top-16 packing</h2>
+    <p>
+      Combining page-level and single-block recall (<code>results/tables/dmr_ocr_fidelity.md</code>) with exact harness
+      replay of top-16 lexical packing over both stores (<code>n = 1,173</code> per task; an item is counted recoverable
+      when packed blocks from its page cover ≥ 90% of its tokens, matching <code>dmr_selection_controls.md</code>):
+    </p>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Stage</th>
+            <th>Metric</th>
+            <th>V-MQAR (PDF → OCR)</th>
+            <th>V-NIAH (PDF → OCR)</th>
+            <th>Takeaway</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1. Page-level OCR recognition</td>
+            <td>Token recall / item ≥ 0.90</td>
+            <td>1.000 → 0.825 / 1.000 → 0.624</td>
+            <td>1.000 → 0.818 / 1.000 → 0.615</td>
+            <td>Recognition errors lose ~38% of gold items</td>
+          </tr>
+          <tr>
+            <td>2. Block segmentation &amp; cap</td>
+            <td>Best-block recall / item ≥ 0.90</td>
+            <td>1.000 → 0.762 / 1.000 → 0.529</td>
+            <td>1.000 → 0.758 / 1.000 → 0.525</td>
+            <td>Segmentation removes another 9–10 pp</td>
+          </tr>
+          <tr>
+            <td>3. Fixed top-16 lexical packing</td>
+            <td>Packed item ≥ 0.90</td>
+            <td class="em">0.677 → 0.326 (48.2% kept)</td>
+            <td class="em">0.815 → 0.369 (45.3% kept)</td>
+            <td>Matches accuracy-gain retention (48% / 46%)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="tnote">
+      Paired bootstrap 95% confidence intervals for Δ<sub>OCR</sub> / Δ<sub>PDF</sub> (Table 2, GPT-5.4 session, 10,000 resamples, seed 42):
+      <strong>V-MQAR 48.0% [40.7%, 55.7%]</strong> (+0.1338 / +0.2788);
+      <strong>V-NIAH 45.9% [38.5%, 52.8%]</strong> (+0.1569 / +0.3419).
+    </p>
+    <p>
+      Under the fixed 16-block budget, OCR packs <em>more</em> text than the PDF text layer (+894 characters on average;
+      1,063 / 1,010 vs. 771 / 738 tokens), so the OCR deficit is driven primarily by recognition fidelity loss and its
+      downstream effect on lexical matching rather than block-budget starvation.
+    </p>
+  </div>
+</section>
+
+<section id="protocol">
+  <div class="wrap">
+    <p class="eyebrow">Reproducibility</p>
+    <h2>Protocol, benchmark generation, and judge calibration</h2>
+    <ul>
+      <li>
+        <strong>Lexical block scorer</strong> (<code>src/eccv26/utils/exact_block.py:354-366</code>): Over all <em>N</em>
+        non-empty blocks across the 16 retrieved pages, text is NFKC-normalized, lowercased, and tokenized into
+        <code>[a-z0-9]+</code> and CJK characters. Each block is scored by:
+        <pre>score(q, b) = sum_{t in q ∩ b} tf_q(t) * min(3, tf_b(t)) * (log((1 + N) / (1 + df(t))) + 1)</pre>
+        The top-16 blocks are selected (ties broken by retriever page rank, then block reading order), each truncated to
+        300 characters and grouped by page number.
+      </li>
+      <li>
+        <strong>Control 2 string normalization</strong> (<code>scripts/dmr_zero_recall_leakage.py:38-40</code>): Unicode
+        <code>NFKC</code> normalization, lowercasing, and replacing any non-<code>[a-z0-9]</code> sequence with a single
+        space prior to substring containment checks across minimum gold-answer lengths {4, 6, 8, 12}.
+      </li>
+      <li>
+        <strong>FoveDoc-Bench question generation &amp; validation:</strong> Questions and reference answers were generated
+        from candidate evidence blocks (1 block on 1 page for V-NIAH; 2 blocks on distinct pages for V-MQAR) using
+        <code>gemini-3-flash-preview</code> with structured JSON output (<code>question</code>, <code>answer</code>,
+        <code>answer_type</code>, <code>task_type</code>). Automated checks enforce non-empty questions and answers,
+        non-empty evidence lists, valid <code>(page_id, block_id)</code> resolution against the source document, and
+        exact substring verification of every <code>text_excerpt</code> against its source block. All 1,173 benchmark
+        documents are strictly disjoint from auxiliary training and validation pools.
+      </li>
+      <li>
+        <strong>LLM judges &amp; calibration</strong> (<code>results/tables/dmr_judge_calibration.md</code>): Main,
+        external, and lever tables were graded by <code>gpt-5.4</code>; subsequent localization and recall controls were
+        graded by <code>gpt-5.6-luna</code> (<code>medium</code> reasoning effort) after <code>gpt-5.4</code> became
+        unavailable on the endpoint. Over <code>1,963</code> byte-identical predictions, the two judges agree on
+        <strong>98.8%</strong> of strict verdicts (V-MQAR 99.1%, V-NIAH 98.5%, pooled Δ = −0.001 [−0.005, +0.004],
+        McNemar <code>p = 1.0</code>). Every reported paired contrast is graded within a single judge session by one model.
+      </li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    Found but Not Read · Harbin Institute of Technology · <a href="index.html">Project page</a> · <a href="https://arxiv.org/abs/2610.02880">arXiv:2610.02880</a> · <a href="https://github.com/atoz03/fovedoc-sup">github.com/atoz03/fovedoc-sup</a>
+  </div>
+</footer>
+
+</body>
+</html>

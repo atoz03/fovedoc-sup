@@ -47,7 +47,6 @@ tests/                                  unit tests (memory controls, metrics, gr
 | Fig. 5c (Control 2, leak-free zero recall) | `dmr_zero_recall_leakage.md` | `recall_sweep/` |
 | Fig. 5 (Control 3, foreign-document memory) | `dmr_foreign_memory.md`, `20260905_dmr_foreign_memory_results.md` | `foreign_memory/` |
 | Scoring (GPT-5.4 vs GPT-5.6 Luna agreement, 98.8% over 1,963 predictions) | `dmr_judge_calibration.md` | — |
-| Addendum (token/latency overhead, crop resolution, OCR-vs-PDF coverage decomposition, ratio CIs, protocol specs) | `dmr_rebuttal_addendum.md` | `selection_controls/`, `main_ocr_parity_qwen3vl2b/` |
 
 `dmr_clean_main_table.md` also reports learned-selector and associative-memory arms from an
 earlier method that the paper does not use; only its stock-reader rows are relevant here.
