@@ -4,7 +4,7 @@ Supporting materials for
 **"Found but Not Read: When Extracted Text Closes the Retrieval–Reading Gap in Document
 Vision–Language Models"**, submitted to ICASSP 2027.
 
-Paper: [arXiv:2610.02880](https://arxiv.org/abs/2610.02880) · Project page: https://atoz03.github.io/fovedoc-sup/
+Paper: [arXiv:2610.02880](https://arxiv.org/abs/2610.02880) · Project page: https://atoz03.github.io/fovedoc-sup/ · Extended analyses & protocol details: https://atoz03.github.io/fovedoc-sup/details.html
 
 This repository contains:
 

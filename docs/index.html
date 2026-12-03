@@ -207,6 +207,10 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
       Results &amp; predictions
     </a>
+    <a class="btn ghost" href="details.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      Extended analyses
+    </a>
     <a class="btn ghost" href="#bibtex">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
       BibTeX
@@ -320,7 +324,7 @@
         </tbody>
       </table>
     </div>
-    <p class="tnote">Strict accuracy, stock Qwen3-VL-2B-Instruct, n = 1,173 per task, paired on identical pages. OCR is RapidOCR (PP-OCR models) on CPU over the rendered pages; the PDF text layer is the exact born-digital text. OCR contrasts: 95% CIs [+0.109, +0.158] and [+0.127, +0.187], both p &lt; 10⁻²³.</p>
+    <p class="tnote">Strict accuracy, stock Qwen3-VL-2B-Instruct, n = 1,173 per task, paired on identical pages. OCR is RapidOCR (PP-OCR models) on CPU over the rendered pages; the PDF text layer is the exact born-digital text. OCR contrasts: 95% CIs [+0.109, +0.158] and [+0.127, +0.187], both p &lt; 10⁻²³. See <a href="details.html#coverage">Extended analyses</a> for OCR-vs.-PDF stage coverage and ratio CIs.</p>
     <p>
       What OCR gives up is fidelity, not volume. At the fixed block budget the OCR arm packs <em>more</em>
       characters than the text-layer arm on 77% of samples. But the best packable OCR block recovers 76% of a
@@ -379,7 +383,7 @@
         </tbody>
       </table>
     </div>
-    <p class="tnote">Paired gain in strict accuracy over the images arm, stock Qwen3-VL-2B, n = 1,173 per task. Percentages are the share of the 16-block text gain the crops recover. Crops are cut at the reader's own page pixel density.</p>
+    <p class="tnote">Paired gain in strict accuracy over the images arm, stock Qwen3-VL-2B, n = 1,173 per task. Percentages are the share of the 16-block text gain the crops recover. Crops are cut at the reader's own page pixel density. Token, latency, and crop-geometry breakdowns are in <a href="details.html#overhead">Extended analyses</a>.</p>
     <p>
       The crops carry pixels the pages already held. The reader can read the evidence but cannot find it among
       16 dense pages; lifting it out, as text or as a crop, makes it usable. Pointing at it on the page does
@@ -569,7 +573,7 @@
 
 <footer>
   <div class="wrap">
-    Found but Not Read · Harbin Institute of Technology · <a href="https://arxiv.org/abs/2610.02880">arXiv:2610.02880</a> · <a href="https://github.com/atoz03/fovedoc-sup">github.com/atoz03/fovedoc-sup</a>
+    Found but Not Read · Harbin Institute of Technology · <a href="details.html">Extended analyses</a> · <a href="https://arxiv.org/abs/2610.02880">arXiv:2610.02880</a> · <a href="https://github.com/atoz03/fovedoc-sup">github.com/atoz03/fovedoc-sup</a>
   </div>
 </footer>
 

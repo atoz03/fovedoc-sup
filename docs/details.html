@@ -179,20 +179,21 @@
           <tr><td><code>+all OCR blocks</code></td><td>Luna (controls)</td><td>3,972</td><td>36,732 / 36,698</td><td>—</td><td>2.359 (+0.821)</td><td>2.184 (+0.933)</td><td>+0.179 / +0.221</td></tr>
           <tr><td><code>red boxes</code> (no text)</td><td>Luna (controls)</td><td>3,972</td><td>0 / 0</td><td>0 / 0</td><td>1.378 (−0.160)</td><td>1.214 (−0.037)</td><td>+0.005 / <span class="neg">−0.030</span></td></tr>
           <tr><td><code>crops</code> (reader density)</td><td>Luna (controls)</td><td>5,245 / 5,235</td><td>0 / 0</td><td>0 / 0</td><td>1.545 (+0.007)</td><td>1.348 (+0.097)</td><td class="em">+0.123 / +0.152</td></tr>
-          <tr><td><code>foreign</code> (zero recall, leak-free)</td><td>Luna (sweep)</td><td>3,974</td><td>3,238</td><td>—</td><td>1.364</td><td>—</td><td>+0.000 / −0.009</td></tr>
-          <tr><td><code>foreign</code> (full recall)</td><td>Luna (sweep)</td><td>3,974</td><td>3,238</td><td>—</td><td>1.364</td><td>—</td><td>+0.019 / −0.017</td></tr>
+          <tr><td><code>foreign</code> (zero recall, leak-free)</td><td>Luna (sweep)</td><td>3,975</td><td>3,259 / 2,939</td><td>—</td><td>1.406 (+0.022)<sup>‡</sup></td><td>1.303 (+0.053)<sup>‡</sup></td><td>+0.000 / −0.009</td></tr>
+          <tr><td><code>foreign</code> (full recall)</td><td>Luna (sweep)</td><td>3,974 / 3,973</td><td>3,238 / 2,956</td><td>—</td><td>1.364 (−0.008)<sup>‡</sup></td><td>1.254 (+0.092)<sup>‡</sup></td><td>+0.019 / −0.017</td></tr>
         </tbody>
       </table>
     </div>
     <p class="tnote">
       <sup>*</sup>Including the ~49-token instruction wrapper, the 16-block OCR memory adds ~1,112 / 1,059 text tokens (+28% / +27% over 3,972 visual tokens).
+      <sup>‡</sup>Latency Δ measured against the paired recall-sweep <code>images</code> baseline (1.384 / 1.250 s at zero recall; 1.372 / 1.162 s at full recall).
       Offline CPU RapidOCR across all 1,173 documents (26,517 pages) ran at 4.6 pages/s wall-clock across 96 CPU workers (5,820 s total; amortized once per document).
       Foreign-memory subsets: leak-free zero recall <code>n = 893 / 898</code> (<code>p = 0.87 / 0.40</code>); full recall <code>n = 938 / 1,025</code> (<code>p &gt; 0.08</code>).
     </p>
     <p class="takeaway">
       <strong>Content, not extra tokens or compute.</strong> Adding 16 OCR blocks slightly lowers mean VLM latency
       (−0.079 s / −0.009 s) because grounded answers are shorter. Longer, slower same-page random blocks
-      (<code>randcn</code>, 4.0–4.3k chars) trail <code>lex16n</code> by +0.073 / +0.112 (<code>p &lt; 10⁻⁸</code>),
+      (<code>+random char-matched</code>, 4.0–4.3k chars) score 0.073 / 0.112 below <code>+lexical-16</code> (<code>p &lt; 10⁻⁸</code>),
       and identically packed foreign-document text adds nothing detectable at either recall endpoint.
     </p>
   </div>
@@ -294,12 +295,12 @@
     <h2>Protocol, benchmark generation, and judge calibration</h2>
     <ul>
       <li>
-        <strong>Lexical block scorer</strong> (<code>src/eccv26/utils/exact_block.py:354-366</code>): Over all <em>N</em>
-        non-empty blocks across the 16 retrieved pages, text is NFKC-normalized, lowercased, and tokenized into
-        <code>[a-z0-9]+</code> and CJK characters. Each block is scored by:
+        <strong>Lexical block scorer</strong> (<code>src/eccv26/utils/exact_block.py:91-98, 314-366</code>): Over all <em>N</em>
+        candidate blocks across the 16 retrieved pages, text is lowercased and tokenized into ASCII alphanumeric runs
+        (<code>[a-z0-9]+</code>) excluding 27 English stopwords. Each non-empty block is scored by:
         <pre>score(q, b) = sum_{t in q ∩ b} tf_q(t) * min(3, tf_b(t)) * (log((1 + N) / (1 + df(t))) + 1)</pre>
-        The top-16 blocks are selected (ties broken by retriever page rank, then block reading order), each truncated to
-        300 characters and grouped by page number.
+        The top-16 blocks are selected (ties broken by source-page order, then block reading order), each truncated to
+        300 characters and grouped by ascending page number (<code>scripts/run_dmr_oracle_scratchpad_derisk.py:219-231</code>).
       </li>
       <li>
         <strong>Control 2 string normalization</strong> (<code>scripts/dmr_zero_recall_leakage.py:38-40</code>): Unicode
@@ -317,11 +318,17 @@
       </li>
       <li>
         <strong>LLM judges &amp; calibration</strong> (<code>results/tables/dmr_judge_calibration.md</code>): Main,
-        external, and lever tables were graded by <code>gpt-5.4</code>; subsequent localization and recall controls were
-        graded by <code>gpt-5.6-luna</code> (<code>medium</code> reasoning effort) after <code>gpt-5.4</code> became
-        unavailable on the endpoint. Over <code>1,963</code> byte-identical predictions, the two judges agree on
-        <strong>98.8%</strong> of strict verdicts (V-MQAR 99.1%, V-NIAH 98.5%, pooled Δ = −0.001 [−0.005, +0.004],
-        McNemar <code>p = 1.0</code>). Every reported paired contrast is graded within a single judge session by one model.
+        external, and lever tables were graded by <code>gpt-5.4</code>; localization and recall controls were graded by
+        <code>gpt-5.6-luna</code> at <code>medium</code> reasoning effort. Over <code>1,963</code> byte-identical
+        predictions, the two judges agree on <strong>98.8%</strong> of strict verdicts (V-MQAR 99.1%, V-NIAH 98.5%,
+        pooled Δ = −0.001 [−0.005, +0.004], McNemar <code>p = 1.0</code>). Two-author double-annotation of 200
+        discordant pairs agrees with the judge on <strong>96%</strong> of verdicts. Every reported paired contrast is
+        graded within a single judge session by one model.
+      </li>
+      <li>
+        <strong>Self-ask decomposition (−0.043 on V-MQAR)</strong> (<code>scripts/run_dmr_oracle_scratchpad_derisk.py:304-330</code>):
+        Call 1 extracts per-page facts before Call 2 synthesizes the final answer; separating extraction from cross-page
+        synthesis drops linking cues and compounds first-stage extraction errors.
       </li>
     </ul>
   </div>
